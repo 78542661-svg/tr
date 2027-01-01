@@ -1,0 +1,24 @@
+name: Renderizar Darvaza
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: darvaza
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o darvaza_github.zip
+        working-directory: .
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libfontconfig1
+      - run: pip install -r requirements.txt
+      - run: python build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darvaza-video
+          path: darvaza/darvaza.mp4
